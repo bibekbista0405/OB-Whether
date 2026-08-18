@@ -1,0 +1,145 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+  color: white;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.container {
+  text-align: center;
+}
+
+.title {
+  font-size: 3rem;
+  margin-bottom: 20px;
+  animation: fadeIn 2s ease forwards;
+}
+
+.search-box {
+  margin-bottom: 30px;
+}
+
+.search-box input {
+  padding: 12px 24px;
+  border-radius: 30px;
+  border: none;
+  width: 250px;
+  outline: none;
+  transition: 0.4s ease;
+  font-size: 1rem;
+}
+
+.search-box input:focus {
+  transform: scale(1.05);
+}
+
+.search-box button {
+  padding: 12px 24px;
+  border-radius: 30px;
+  border: none;
+  background-color: #00c3ff;
+  color: white;
+  cursor: pointer;
+  margin-left: 10px;
+  transition: 0.4s ease;
+  font-weight: bold;
+}
+
+.search-box button:hover {
+  background-color: #00a1cc;
+  transform: scale(1.05);
+}
+
+.weather-card {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 25px 35px;
+  border-radius: 25px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+  backdrop-filter: blur(10px);
+  transform: scale(0.8);
+  opacity: 0;
+  animation: popup 1s forwards;
+}
+
+.weather-card img {
+  width: 100px;
+  animation: fadeInScale 1.5s ease forwards;
+}
+
+.weather-card h2 {
+  margin-bottom: 10px;
+  animation: fadeSlide 1.5s ease forwards;
+}
+
+.weather-card h3.temperature {
+  font-size: 3rem;
+  margin: 15px 0;
+  color: #00f7ff;
+  font-weight: bold;
+  animation: fadeInScale 1.5s ease forwards;
+}
+
+.weather-card p#description {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 10px;
+  animation: fadeSlide 1.5s ease forwards;
+}
+
+.details {
+  margin-top: 10px;
+}
+
+.details p {
+  margin: 5px 0;
+  font-weight: 500;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
+
+@keyframes popup {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

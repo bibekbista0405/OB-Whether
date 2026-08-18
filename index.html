@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#edf3f7">
+<title>OB-Weather — Weather, beautifully understood</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap');
+:root{
+ --paper:#edf2f5;--ink:#15212c;--muted:#74818c;--hair:#d7dfe5;--white:#fff;
+ --sky1:#789db9;--sky2:#c7dce8;--night1:#162534;--night2:#2c4860;
+ --rain:#5d86a4;--warm:#c79569;--danger:#a75c50;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:"DM Sans",sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+body{overflow-x:hidden}
+.app{width:min(540px,100%);margin:auto;min-height:100dvh;padding:0 18px 34px;position:relative}
+.topbar{height:68px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.05em}.brand span{font-weight:400;color:#99a4ad}
+.top-actions{display:flex;gap:7px}
+.circle-btn{width:37px;height:37px;border:1px solid var(--hair);border-radius:50%;background:#ffffffc9;color:#596873;display:grid;place-items:center}
+.search{position:relative;margin:6px 0 25px}.searchbox{height:51px;background:#fff;border:1px solid var(--hair);border-radius:15px;display:flex;align-items:center;padding:0 7px 0 14px;box-shadow:0 5px 18px #1322300b}.searchbox svg{width:17px;color:#82909b}.searchbox input{min-width:0;flex:1;border:0;outline:0;background:none;color:var(--ink);font-size:14px;padding:0 9px}.searchbox input::placeholder{color:#a0aab2}.searchbox button{height:37px;border:0;border-radius:10px;background:var(--ink);color:#fff;padding:0 14px;font-size:11px;font-weight:600}.results{display:none;position:absolute;top:58px;left:0;right:0;z-index:50;background:#fff;border:1px solid var(--hair);border-radius:15px;padding:5px;box-shadow:0 18px 45px #16222d1a}.results.show{display:block}.result{padding:12px;border-radius:10px;display:flex;justify-content:space-between;gap:12px}.result:hover{background:#f1f4f6}.result b{font-size:13px}.result small{font-size:10px;color:var(--muted)}
+.location{margin-bottom:16px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a969f}.city{font-family:"Playfair Display",serif;font-size:38px;line-height:1.02;letter-spacing:-.04em;margin:6px 0}.meta{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center}.gps-dot{width:6px;height:6px;border-radius:50%;background:#6c9c7d}
+.hero{position:relative;min-height:386px;border-radius:28px;overflow:hidden;color:#fff;padding:24px;box-shadow:0 17px 40px #20324322;isolation:isolate;background:linear-gradient(160deg,var(--sky1),var(--sky2));transition:background .7s ease}
+.hero.night{background:linear-gradient(160deg,var(--night1),var(--night2))}.hero.rain{background:linear-gradient(160deg,#587991,#aabfc9)}.hero.sunset{background:linear-gradient(160deg,#7e7785,#d6aa86)}
+.sky{position:absolute;inset:0;overflow:hidden;z-index:-1}.sun{position:absolute;width:116px;height:116px;border-radius:50%;background:#fff3c6;filter:blur(1px);right:12%;top:12%;box-shadow:0 0 55px #fff1b76e;animation:sunmove 8s ease-in-out infinite}.cloud{position:absolute;width:190px;height:52px;border-radius:50px;background:#ffffff25;filter:blur(2px);top:31%;left:-45px;animation:cloud 25s linear infinite}.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}.cloud:before{width:76px;height:76px;left:38px;top:-37px}.cloud:after{width:55px;height:55px;left:100px;top:-25px}.cloud.two{top:48%;left:auto;right:-190px;transform:scale(.72);animation-duration:32s;animation-delay:-10s}.rain-lines{position:absolute;inset:-30px;opacity:0;background-image:linear-gradient(110deg,transparent 0 48%,#fff4 49% 50%,transparent 51%);background-size:14px 28px;animation:rain .6s linear infinite}.hero.rain .rain-lines{opacity:.35}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start}.hero-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:#ffffffb8}.hero-time{font-size:11px;color:#ffffffb8}
+.temp{font-size:94px;line-height:.84;letter-spacing:-.1em;font-weight:400;margin-top:38px;position:relative}.temp sup{font-size:23px;letter-spacing:0;vertical-align:top;position:relative;top:9px;margin-left:3px}.condition{font-size:16px;margin-top:16px;position:relative}.feels{font-size:11px;color:#ffffffb5;margin-top:5px}.symbol{position:absolute;right:22px;bottom:91px;font-size:65px;filter:drop-shadow(0 10px 15px #0003);animation:float 5s ease-in-out infinite}.hero-bottom{position:absolute;left:24px;right:24px;bottom:21px;border-top:1px solid #ffffff22;padding-top:15px;display:flex;justify-content:space-between;align-items:end}.suninfo{font-size:11px;color:#ffffffb8;line-height:1.65}.suninfo strong{color:#fff;font-weight:500}.hl{font-size:12px;color:#fff}
+.precip{margin-top:10px;border-radius:16px;background:#ffffff10;border:1px solid #ffffff18;padding:10px 11px;font-size:10px;color:#ffffffd1;position:relative}.precip strong{font-size:11px;color:#fff}.precipbar{height:3px;border-radius:4px;background:#ffffff2b;margin-top:8px;overflow:hidden}.precipbar i{display:block;height:100%;background:#fff;width:0;border-radius:4px;transition:width .8s}
+.section{margin-top:29px}.section-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.section-title h2{margin:0;font-size:15px;letter-spacing:-.025em}.section-title span{font-size:10px;color:#9aa4ac}
+.details{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair)}.detail{min-height:91px;padding:16px 3px 13px 2px;border-bottom:1px solid var(--hair)}.detail:nth-child(odd){border-right:1px solid var(--hair);padding-right:17px}.detail:nth-child(even){padding-left:17px}.label{font-size:10px;color:#89959e;text-transform:uppercase;letter-spacing:.08em}.value{font-size:20px;font-weight:600;letter-spacing:-.04em;margin-top:9px}.note{font-size:10px;color:#9aa4ad;margin-top:3px}
+.hourly{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}.hourly::-webkit-scrollbar{display:none}.hour{min-width:65px;background:#fff;border:1px solid var(--hair);border-radius:14px;text-align:center;padding:12px 5px}.hour.active{background:var(--ink);border-color:var(--ink);color:#fff}.hour time{font-size:9px;color:#8b98a2}.hour.active time{color:#aebbc5}.hour i{display:block;font-style:normal;font-size:22px;margin:8px 0}.hour strong{font-size:11px}
+.forecast{border-top:1px solid var(--hair)}.forecast-row{display:grid;grid-template-columns:58px 34px 1fr auto;align-items:center;gap:7px;min-height:61px;border-bottom:1px solid var(--hair)}.forecast-row .d{font-size:11px;font-weight:600}.forecast-row .date{font-size:9px;color:#9aa4ad;margin-top:2px}.forecast-row .ico{font-size:21px}.forecast-row .desc{font-size:11px;color:#697782}.forecast-row .temps{font-size:11px;font-weight:600}.forecast-row .temps span{font-weight:400;color:#9aa4ad}
+.sunpath{height:80px;background:#fff;border:1px solid var(--hair);border-radius:17px;padding:12px 14px;position:relative;overflow:hidden}.arc{position:absolute;left:12%;right:12%;bottom:-43px;height:100px;border:1px solid #ccd6dc;border-bottom:0;border-radius:100px 100px 0 0}.sunpoint{position:absolute;width:11px;height:11px;border-radius:50%;background:#d29d58;box-shadow:0 0 0 5px #d29d5818;top:28px;left:42%;transition:left .5s}.sunlabels{position:absolute;left:14px;right:14px;top:11px;display:flex;justify-content:space-between;font-size:9px;color:#8d99a2}.suncenter{text-align:center;position:relative;margin-top:37px;font-size:10px;color:#677580}
+.insight{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:17px 18px}.insight-k{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#8d99a2}.insight h3{font-family:"Playfair Display",serif;font-size:24px;margin:5px 0}.insight p{font-size:11px;line-height:1.6;color:#73808b;margin:0}
+.settings{border-top:1px solid var(--hair);margin-top:32px;padding-top:16px}.settings-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0}.settings-row span{font-size:11px;color:#77838d}.settings-row button{border:0;background:none;color:var(--ink);font-size:11px;font-weight:600}.developer{margin-top:13px;padding:15px;background:#fff;border:1px solid var(--hair);border-radius:16px}.developer small{display:block;font-size:9px;color:#9aa4ad;text-transform:uppercase;letter-spacing:.1em}.developer strong{display:block;font-size:13px;margin-top:4px}.developer a{display:inline-block;margin-top:6px;color:#527895;text-decoration:none;font-size:10px}.developer a:hover{text-decoration:underline}
+.loading{display:none;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin:-12px 0 17px}.loading.show{display:flex}.dot{width:6px;height:6px;background:#6c94b1;border-radius:50%;animation:pulse 1.2s infinite}.error{display:none;background:#fff0ef;color:var(--danger);border:1px solid #f0d5d1;padding:11px 13px;border-radius:12px;font-size:11px;margin:-8px 0 16px}.error.show{display:block}
+@keyframes float{50%{transform:translateY(-6px) rotate(2deg)}}@keyframes cloud{to{transform:translateX(720px)}}@keyframes sunmove{50%{transform:translateY(5px)}}@keyframes rain{to{background-position:0 28px}}@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
+@media(max-width:350px){.app{padding-left:14px;padding-right:14px}.temp{font-size:81px}.city{font-size:33px}.hero{min-height:375px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="topbar">
+ <div class="brand">OB-Weather <span>/ forecast</span></div>
+ <div class="top-actions"><button class="circle-btn" id="refresh" aria-label="Refresh">↻</button><button class="circle-btn" id="unit" aria-label="Temperature unit">°C</button></div>
+</header>
+
+<div class="search">
+ <form class="searchbox" id="form">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.2 4.2"/></svg>
+  <input id="input" placeholder="Search a city or place" autocomplete="off">
+  <button>Find</button>
+ </form>
+ <div class="results" id="results"></div>
+</div>
+
+<div class="loading" id="loading"><i class="dot"></i> Updating your weather…</div>
+<div class="error" id="error"></div>
+
+<section class="location">
+ <div class="eyebrow">Local weather</div>
+ <div class="city" id="city">Finding your location</div>
+ <div class="meta"><i class="gps-dot"></i><span id="meta">Using your device location · live conditions</span></div>
+</section>
+
+<section class="hero" id="hero">
+ <div class="sky"><div class="sun"></div><div class="cloud"></div><div class="cloud two"></div><div class="rain-lines"></div></div>
+ <div class="hero-top"><div class="hero-label">Right now</div><div class="hero-time" id="time">--:--</div></div>
+ <div class="temp" id="temp">--<sup>°C</sup></div>
+ <div class="condition" id="condition">Loading conditions</div>
+ <div class="feels" id="feels">Feels like --</div>
+ <div class="precip"><strong id="precipText">Rain chance --%</strong><div class="precipbar"><i id="precipBar"></i></div></div>
+ <div class="symbol" id="symbol">🌤️</div>
+ <div class="hero-bottom">
+  <div class="suninfo"><strong id="sunrise">Sunrise --</strong><br><span id="sunset">Sunset --</span></div>
+  <div class="hl" id="highlow">H --° · L --°</div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="section-title"><h2>Today's feel</h2><span>OB insight</span></div>
+ <div class="insight"><div class="insight-k">Comfort forecast</div><h3 id="insightTitle">Checking the atmosphere</h3><p id="insightText">Weather details are being prepared for your location.</p></div>
+</section>
+
+<section class="section">
+ <div class="section-title"><h2>Conditions</h2><span>at your location</span></div>
+ <div class="details">
+  <div class="detail"><div class="label">Humidity</div><div class="value" id="humidity">--%</div><div class="note">Moisture in the air</div></div>
+  <div class="detail"><div class="label">Wind</div><div class="value" id="wind">-- km/h</div><div class="note" id="winddir">-- direction</div></div>
+  <div class="detail"><div class="label">Pressure</div><div class="value" id="pressure">-- hPa</div><div class="note">Atmospheric pressure</div></div>
+  <div class="detail"><div class="label">Visibility</div><div class="value" id="visibility">-- km</div><div class="note">Current visibility</div></div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="section-title"><h2>Today, hour by hour</h2><span id="tz">Local time</span></div>
+ <div class="hourly" id="hourly"></div>
+</section>
+
+<section class="section">
+ <div class="section-title"><h2>Sun path</h2><span>Today</span></div>
+ <div class="sunpath"><div class="sunlabels"><span id="riseLabel">--</span><span id="setLabel">--</span></div><div class="arc"></div><div class="sunpoint" id="sunpoint"></div><div class="suncenter" id="sunprogress">Sun position</div></div>
+</section>
+
+<section class="section">
+ <div class="section-title"><h2>5-day outlook</h2><span>Daily forecast</span></div>
+ <div class="forecast" id="forecast"></div>
+</section>
+
+<section class="settings">
+ <div class="section-title"><h2>Settings</h2><span>OB-Weather</span></div>
+ <div class="settings-row"><span>Temperature</span><button id="unit2">Celsius · °C</button></div>
+ <div class="settings-row"><span>Location</span><button id="locateBtn">Use current location</button></div>
+ <div class="developer"><small>Built by</small><strong>Bibek Bista</strong><a href="https://bibekbista.vercel.app" target="_blank" rel="noopener">bibekbista.vercel.app ↗</a></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const codes={0:["Clear sky","☀️"],1:["Mainly clear","🌤️"],2:["Partly cloudy","⛅"],3:["Overcast","☁️"],45:["Fog","🌫️"],48:["Fog","🌫️"],51:["Light drizzle","🌦️"],53:["Drizzle","🌦️"],55:["Heavy drizzle","🌧️"],61:["Light rain","🌦️"],63:["Rain","🌧️"],65:["Heavy rain","🌧️"],71:["Light snow","🌨️"],73:["Snow","❄️"],75:["Heavy snow","❄️"],80:["Rain showers","🌦️"],81:["Showers","🌧️"],82:["Heavy showers","⛈️"],95:["Thunderstorm","⛈️"],96:["Thunderstorm","⛈️"],99:["Thunderstorm","⛈️"]};
+let metric=true,lastArgs=null,places=[],timer;
+
+function fmt(n){return Math.round(metric?n:n*9/5+32)}
+function direction(n){return ["N","NE","E","SE","S","SW","W","NW"][Math.round(n/45)%8]}
+function clock(x){return new Date(x).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
+function comfort(t,h,rain){
+ if(rain>=55)return["Rainy ahead","Keep an umbrella nearby. Rain is likely during the day."];
+ if(t>=31&&h>=65)return["Hot & humid","It may feel warmer than the thermometer suggests. Stay hydrated."];
+ if(t>=28)return["Warm & bright","A light outfit should feel comfortable. Keep water nearby."];
+ if(t<=8)return["Cold outside","Layer up if you're heading out. The air will feel crisp."];
+ if(h>=75)return["Cool & humid","The air is moist today, with a slightly heavier feel."];
+ return["Comfortable","A generally pleasant day. Light layers should be enough."];
+}
+async function searchPlaces(q){
+ const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=7&language=en&format=json`);
+ if(!r.ok)throw Error();return(await r.json()).results||[];
+}
+function showResults(){
+ $("results").innerHTML=places.map((p,i)=>`<div class="result" data-i="${i}"><b>${p.name}</b><small>${[p.admin1,p.country].filter(Boolean).join(", ")}</small></div>`).join("");
+ $("results").classList.toggle("show",places.length>0);
+}
+$("input").addEventListener("input",()=>{clearTimeout(timer);const q=$("input").value.trim();if(q.length<2){$("results").classList.remove("show");return}timer=setTimeout(async()=>{try{places=await searchPlaces(q);showResults()}catch{}},250)});
+$("results").addEventListener("click",e=>{const row=e.target.closest(".result");if(!row)return;const p=places[row.dataset.i];$("input").value=p.name;$("results").classList.remove("show");loadWeather(p.latitude,p.longitude,p.name,p.country)});
+$("form").addEventListener("submit",async e=>{e.preventDefault();const q=$("input").value.trim();if(!q)return;try{const r=await searchPlaces(q);if(!r.length)throw Error();const p=r[0];$("input").value=p.name;$("results").classList.remove("show");loadWeather(p.latitude,p.longitude,p.name,p.country)}catch{$("error").textContent="No place found. Try a city, town or district name.";$("error").classList.add("show")}});
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("results").classList.remove("show")});
+
+async function loadWeather(lat,lon,name,country){
+ lastArgs=[lat,lon,name,country];$("loading").classList.add("show");$("error").classList.remove("show");
+ try{
+ const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure,visibility&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&forecast_days=5&timezone=auto`;
+ const d=await(await fetch(u)).json(),c=d.current,w=codes[c.weather_code]||["Unknown","🌡️"];
+ $("city").textContent=name+(country?`, ${country}`:"");$("meta").textContent=`${d.timezone.replaceAll("_"," ")} · live conditions`;
+ $("time").textContent=new Date(c.time).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+ $("temp").innerHTML=`${fmt(c.temperature_2m)}<sup>°${metric?"C":"F"}</sup>`;$("condition").textContent=w[0];$("symbol").textContent=w[1];$("feels").textContent=`Feels like ${fmt(c.apparent_temperature)}°`;
+ $("humidity").textContent=c.relative_humidity_2m+"%";$("wind").textContent=fmt(c.wind_speed_10m)+" km/h";$("winddir").textContent=direction(c.wind_direction_10m)+" direction";
+ $("pressure").textContent=Math.round(c.surface_pressure)+" hPa";$("visibility").textContent=(c.visibility/1000).toFixed(1)+" km";
+ $("highlow").textContent=`H ${fmt(d.daily.temperature_2m_max[0])}° · L ${fmt(d.daily.temperature_2m_min[0])}°`;
+ $("sunrise").textContent="Sunrise "+clock(d.daily.sunrise[0]);$("sunset").textContent="Sunset "+clock(d.daily.sunset[0]);$("riseLabel").textContent=clock(d.daily.sunrise[0]);$("setLabel").textContent=clock(d.daily.sunset[0]);
+ const rain=d.daily.precipitation_probability_max[0]||0;$("precipText").textContent=`Rain chance ${rain}%`;$("precipBar").style.width=rain+"%";
+ const insight=comfort(c.temperature_2m,c.relative_humidity_2m,rain);$("insightTitle").textContent=insight[0];$("insightText").textContent=insight[1];
+ setSky(c.weather_code,c.is_day!==0);
+ $("tz").textContent=d.timezone.replaceAll("_"," ");
+ const hr=new Date(c.time).getHours();
+ $("hourly").innerHTML=d.hourly.time.slice(hr,hr+12).map((x,i)=>{const z=codes[d.hourly.weather_code[hr+i]]||["","🌡️"];return `<div class="hour ${i===0?"active":""}"><time>${i===0?"Now":clock(x)}</time><i>${z[1]}</i><strong>${fmt(d.hourly.temperature_2m[hr+i])}°</strong></div>`}).join("");
+ $("forecast").innerHTML=d.daily.time.map((x,i)=>{const z=codes[d.daily.weather_code[i]]||["","🌡️"];const day=i===0?"Today":new Date(x).toLocaleDateString([], {weekday:"short"});return `<div class="forecast-row"><div><div class="d">${day}</div><div class="date">${new Date(x).toLocaleDateString([], {month:"short",day:"numeric"})}</div></div><div class="ico">${z[1]}</div><div class="desc">${z[0]}</div><div class="temps">${fmt(d.daily.temperature_2m_max[i])}° <span>/ ${fmt(d.daily.temperature_2m_min[i])}°</span></div></div>`}).join("");
+ sunPosition(d.daily.sunrise[0],d.daily.sunset[0]);
+ }catch{$("error").textContent="Unable to load weather right now. Please check your connection.";$("error").classList.add("show")}
+ finally{$("loading").classList.remove("show")}
+}
+function setSky(code,isDay){
+ const hero=$("hero");hero.classList.remove("night","rain","sunset");
+ if(!isDay)hero.classList.add("night");else if(code>=51&&code<=82)hero.classList.add("rain");else if(code===0)hero.classList.add("sunset");
+}
+function sunPosition(rise,set){
+ const now=Date.now(),a=new Date(rise).getTime(),b=new Date(set).getTime();let pct=(now-a)/(b-a);pct=Math.max(0,Math.min(1,pct));$("sunpoint").style.left=(12+pct*76)+"%";$("sunprogress").textContent=pct>=1?"Sun has set":pct<=0?"Sun has not risen":Math.round(pct*100)+"% of daylight";
+}
+async function locate(){
+ $("loading").classList.add("show");
+ if(!navigator.geolocation){$("loading").classList.remove("show");$("error").textContent="Location access is unavailable. Search for your city above.";$("error").classList.add("show");return}
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  // Use a reverse-geocoding service for the human-readable local place.
+  let name="Your location",country="";
+  try{
+   const r=await fetch(`https://geocoding-api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=en`);
+   const j=await r.json();name=j.city||j.locality||j.principalSubdivision||"Your location";country=j.countryName||"";
+  }catch{}
+  loadWeather(pos.coords.latitude,pos.coords.longitude,name,country);
+ },()=>{$("loading").classList.remove("show");$("error").textContent="Location permission was denied. Search for your city above.";$("error").classList.add("show")},{enableHighAccuracy:false,timeout:10000});
+}
+function toggleUnit(){metric=!metric;$("unit").textContent=metric?"°C":"°F";$("unit2").textContent=metric?"Celsius · °C":"Fahrenheit · °F";if(lastArgs)loadWeather(...lastArgs)}
+$("unit").onclick=toggleUnit;$("unit2").onclick=toggleUnit;$("refresh").onclick=()=>lastArgs?loadWeather(...lastArgs):locate();$("locateBtn").onclick=locate;
+locate();
+</script>
+</body>
+</html>
