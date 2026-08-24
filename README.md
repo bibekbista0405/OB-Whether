@@ -7,7 +7,8 @@ A clean, single‑page weather app that turns complex forecast data into a visua
 ![OB-Weather screenshot](https://via.placeholder.com/800x400/edf3f7/15212c?text=OB-Weather+Preview)
 
 ---
-
+# Live here 
+# https://bibekbista0405.github.io/OB-Whether/
 ## ✨ Features
 
 - **Current conditions** – temperature, feels like, humidity, wind, pressure, visibility
